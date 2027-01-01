@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   derle:
@@ -54,6 +56,12 @@ jobs:
           mkdir -p cikti
           cp app/build/outputs/apk/debug/app-debug.apk "cikti/BurgerYardimci_2.2.${GITHUB_RUN_NUMBER}-debug.apk"
 
+      - name: Yapı kanıtı (attestation)
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: cikti/*.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: BurgerYardimci-apk
@@ -70,6 +78,10 @@ jobs:
           files: cikti/*.apk
           body: |
             Burger Yardımcı, bu sürümün kaynak kodundan GitHub Actions ile otomatik derlendi.
+
+            - Derleyen çalışma: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            - Kaynak commit: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+            - Doğrulama: `gh attestation verify <apk dosyası> --repo ${{ github.repository }}`
 
             **Önemli:** Bu APK imzasız bir deneme (debug) sürümüdür ve her derleme farklı bir anahtarla imzalanır. Kurmadan önce telefondaki eski Burger Yardımcı'yı kaldır, yoksa kurulum "paket çakışıyor" hatası verir. Kaldırınca uygulamanın ayarları sıfırlanır.
 

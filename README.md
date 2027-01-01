@@ -46,16 +46,39 @@ Kapatmak için uygulamadaki kırmızı **KAPAT** düğmesine bas. Tekrar açmak 
 | `OverlayView.java` | Okları ve çerçeveleri oyunun üstüne çizer, dokunmaları oyuna geçirir. |
 | `MainActivity.java` | Ayarlar, KAPAT düğmesi ve durum ekranı. |
 
-## Derleme
+## Güvenlik
 
-Her `main` gönderiminde GitHub Actions testleri çalıştırır ve APK'yı derler. Elle derlemek için JDK 17, Android SDK ve Gradle 8.11 ile:
+Kodların tamamı bu depoda açık. Releases sayfasındaki APK'yı kimse elle yüklemiyor: GitHub Actions her gönderimde bu depodaki kaynaktan otomatik olarak derliyor. Derlemenin nasıl yapıldığı da açık: [`.github/workflows/apk.yml`](.github/workflows/apk.yml).
+
+Bu sayede APK'nın içinde, abuzer1495 hesabı tarafından eklenmiş ve burada görünmeyen bir kod olmadığını kendin kontrol edebilirsin:
+
+1. **Hangi koddan derlendi:** Her release notunda APK'yı derleyen Actions çalışmasının bağlantısı ve commit numarası var. O commit'teki kod, APK'nın kaynağıdır.
+2. **Yapı kanıtı (attestation):** Actions her APK için GitHub tarafından imzalanan bir yapı kanıtı oluşturur. APK'yı indirdikten sonra [GitHub CLI](https://cli.github.com/) ile kontrol edebilirsin:
+
+   ```
+   gh attestation verify BurgerYardimci_2.2.X-debug.apk --repo abuzer1495/burger-yardimci
+   ```
+
+   Doğrulama başarılıysa dosya, bu deponun iş akışında ve yazan commit'ten derlenmiştir. Dosyada tek bir bayt değişse doğrulama başarısız olur.
+
+Bunun sınırları da var: depo sahibi ileride kodu ya da iş akışını değiştirebilir, ama her değişiklik commit geçmişinde herkese açık görünür. Derleme sırasında Gradle ve Android derleme araçları gibi yaygın paketler de indirilir; onlara ve GitHub'a güvenmek gerekir.
+
+### Kodları bir yapay zekaya inceletmek için
+
+Aşağıdaki metni kopyalayıp bir yapay zeka sohbetine yapıştır:
 
 ```
-gradle assembleDebug
+Şu açık kaynaklı Android uygulamasının GitHub deposunu güvenlik açısından incele:
+https://github.com/abuzer1495/burger-yardimci
+
+Lütfen şunları tek tek kontrol et:
+1. .github/workflows/apk.yml dosyasını oku. Releases sayfasındaki APK yalnızca bu depodaki kaynak koddan mı derleniyor? İş akışı dışarıdan hazır bir APK, ek kod ya da şüpheli bir betik indiriyor mu?
+2. app/src/main/AndroidManifest.xml dosyasındaki izinleri listele. Her izin ne için kullanılıyor ve gerçekten gerekli mi?
+3. Uygulama internete ya da herhangi bir sunucuya bağlanabiliyor mu? INTERNET izni, ağ kütüphaneleri, kodda geçen adresler var mı?
+4. Uygulama ekran görüntülerini, kişisel verileri ya da başka bilgileri topluyor, saklıyor ya da bir yere gönderiyor mu? Telefonda yerel olarak kaydettiği şeyleri ayrıca belirt.
+5. Erişilebilirlik servisi (BoardService.java) tam olarak ne yapıyor? Ekranda dokunma ya da tıklama yapıyor mu, başka uygulamalardan hangi bilgileri okuyor?
+6. Gizlenmiş, anlaşılması zorlaştırılmış, amacı dışında iş yapan ya da şüpheli görünen kod var mı?
+7. Son release'deki APK'nın hangi commit'ten derlendiğini nasıl görebilirim ve yapı kanıtını (attestation) nasıl doğrularım?
+
+Sonunda teknik bilgisi olmayan biri için sade Türkçe bir özet yaz: uygulama güvenli görünüyor mu, riskler neler ve emin olamadığın noktalar neler. Emin olmadığın bir şeyi kesin bilgi gibi yazma.
 ```
-
-İmzalı sürüm için imza anahtarı depoda tutulmaz. Actions şu gizli ayarları (Settings > Secrets and variables > Actions) kullanır: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Bunlar yoksa deneme (debug) APK'sı üretilir; o APK önceki sürümün üstüne kurulamaz, önce eskisini kaldırmak gerekir.
-
-## Not
-
-Oyunun ödül ve katılım koşullarını McDonald's belirler; bu yardımcıyı kullanırken o koşulları göz önünde bulundur.
