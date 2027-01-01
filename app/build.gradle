@@ -1,0 +1,48 @@
+plugins {
+    id "com.android.application"
+}
+
+// Actions her çalışmada sürüm numarasını artırır, böylece yeni APK eskisinin üstüne kurulur.
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+
+android {
+    namespace "com.burgeryardimci.v2"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.burgeryardimci.v2"
+        minSdk 30
+        targetSdk 34
+        versionCode 10 + runNumber
+        versionName "2.2." + runNumber
+    }
+
+    // İmza anahtarı depoda DEĞİL: Actions gizli ayarlarından (secrets) gelir.
+    def ks = System.getenv("KEYSTORE_FILE")
+    signingConfigs {
+        release {
+            if (ks != null && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks != null && file(ks).exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+}
