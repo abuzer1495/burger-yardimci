@@ -21,7 +21,7 @@ Burger Yardımcı bu kişilere yardım olsun diye yapıldı. Tahtayı senin yeri
 
 ## Kurulum
 
-1. [Actions](../../actions) sekmesinde son başarılı çalışmaya gir, **BurgerYardimci-apk** dosyasını indir, içindeki APK'yı telefona at. Etiketli sürümler [Releases](../../releases) sayfasında da durur.
+1. [Releases](../../releases/latest) sayfasından en son APK'yı telefona indir. `main`'e her gönderimde yeni bir sürüm otomatik çıkar. APK imzasız bir deneme sürümü olduğu için yenisini kurmadan önce eski Burger Yardımcı'yı kaldırman gerekir.
 2. APK'yı aç. "Bilinmeyen uygulamaları yükle" iznini ver. Play Protect uyarırsa "Diğer ayrıntılar > Yine de yükle".
 3. Uygulamayı aç, **Erişilebilirlik ayarlarını aç**'a bas ve Yüklü uygulamalar altında **Burger Yardımcı 2**'yi aç.
    İzin gri görünürse: Ayarlar > Uygulamalar > Burger Yardımcı 2 > ⋮ > **Kısıtlı ayarlara izin ver**.

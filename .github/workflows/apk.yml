@@ -59,8 +59,21 @@ jobs:
           name: BurgerYardimci-apk
           path: cikti/*.apk
 
-      - name: Sürüm sayfasına ekle (v ile başlayan etiketlerde)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Sürüm sayfasına ekle (main'e her gönderimde ve v etiketlerinde)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v2.2.{0}', github.run_number) }}
+          name: Burger Yardımcı ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('2.2.{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: cikti/*.apk
+          body: |
+            Burger Yardımcı, bu sürümün kaynak kodundan GitHub Actions ile otomatik derlendi.
+
+            **Önemli:** Bu APK imzasız bir deneme (debug) sürümüdür ve her derleme farklı bir anahtarla imzalanır. Kurmadan önce telefondaki eski Burger Yardımcı'yı kaldır, yoksa kurulum "paket çakışıyor" hatası verir. Kaldırınca uygulamanın ayarları sıfırlanır.
+
+            Kurulum:
+            1. Aşağıdaki APK dosyasını telefona indirip aç. Play Protect uyarırsa "Diğer ayrıntılar > Yine de yükle".
+            2. Uygulamada "Erişilebilirlik ayarlarını aç"a bas, Burger Yardımcı 2'yi aç. İzin gri ise: Ayarlar > Uygulamalar > Burger Yardımcı 2 > ⋮ > Kısıtlı ayarlara izin ver.
+            3. Bildirim iznini ver ve Burger Match'i aç.
